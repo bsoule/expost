@@ -156,6 +156,13 @@ try {
   $content = file_get_contents($epurltmp);
 }
 catch (Exception $e) {
+  # The export URL can redirect before Etherpad returns the 404.
+  if (preg_grep('~^HTTP/\S+ 404\b~', $http_response_header ?? [])) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    # TODO: Indicate that the requested pad does not exist.
+    exit("404\n");
+  }
   # Don't show show the padm.us URL in the error message
   #$maskedurl = preg_replace('/padm\.us/', 'EPURL', $epurl, 1);
   $content = "<pre>ERROR_20260602</pre>";
